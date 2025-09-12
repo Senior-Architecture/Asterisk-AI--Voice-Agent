@@ -16,13 +16,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # --- Stage 2: Final Runtime Image ---
 FROM python:3.11-slim
 
-# Install only runtime dependencies
-RUN apt-get update && apt-get install -y \
-    libsndfile1 \
-    libasound2 \
-    libportaudio2 \
-    libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
+# No special runtime dependencies needed for the lean engine
+# System dependencies are now in the local_ai_server Dockerfile
 
 WORKDIR /app
 
@@ -37,13 +32,9 @@ COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appuser src/ ./src
 COPY --chown=appuser:appuser config/ ./config
 COPY --chown=appuser:appuser main.py ./
-COPY --chown=appuser:appuser scripts/ ./scripts
 
 # Set PATH for virtual environment
 ENV PATH="/opt/venv/bin:$PATH"
-
-# Pre-download TTS models during build
-RUN python scripts/download_tts_models.py
 
 # Run the application
 CMD ["python", "main.py"]
